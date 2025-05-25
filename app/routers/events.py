@@ -1,5 +1,7 @@
-from fastapi import APIRouter,HTTPException,Path,Form
+from fastapi import APIRouter,HTTPException,Path
 from app.models.event import Event,EventCreate,EventPublic
+from app.models.user import User
+from app.models.registration import Registration
 from typing import Annotated
 from app.data.db import SessionDep
 from sqlmodel import select,delete
@@ -8,13 +10,83 @@ router = APIRouter(prefix="/events")
 
 @router.get("/")
 def get_all_events(
-        session:SessionDep
-)->list[EventPublic]:
+        session: SessionDep
+) -> list[EventPublic]:
     """Returns the list of events"""
-    statement=select(Event)
-    events=session.execute(statement).all()
+    statement = select(Event)
+    events = session.exec(statement).all()
     return events
 
+@router.post("/")
+def add_event(event: EventCreate, session:SessionDep):
+    """Adds a new event"""
+    validate_event = Event.model_validate(event)
+    session.add(validate_event)
+    session.commit()
+    return "Event successfully added"
+
+@router.delete("/")
+def delete_all_events(session: SessionDep):
+    """Deletes all events"""
+    statement = delete(Event)
+    session.exec(statement)
+    session.commit()
+    return "All events successfully deleted"
+
+@router.get("/{id}")
+def get_event_by_id(
+        session: SessionDep,
+        id: Annotated[int, Path(description = "The ID of the event to get")]
+) -> EventPublic:
+    """Returns the event by id"""
+    event = session.get(Event, id)
+    if event is None:
+        raise HTTPException(status_code=404, detail="Event not found")
+    return event
+
+@router.put("/{id}")
+def update_event(
+        session: SessionDep,
+        id: Annotated[int, Path(description = "The ID of the event to update")],
+        new_event: EventCreate):
+    """Updates a new event"""
+    event = session.get(Event, id)
+    if event is None:
+        raise HTTPException(status_code=404, detail="Event not found")
+    event.title = new_event.title
+    event.description = new_event.description
+    event.datetime = new_event.datetime
+    event.location = new_event.location
+    session.add(event)
+    session.commit()
+    return "Event successfully updated"
+
+@router.delete("/{id}")
+def delete_event(
+        session: SessionDep,
+        id: Annotated[int, Path(description = "The ID of the event to delete")]):
+    """Deletes an event"""
+    event = session.get(Event, id)
+    if event is None:
+        raise HTTPException(status_code=404, detail="Event not found")
+    session.delete(event)
+    session.commit()
+    return "Event successfully deleted"
+
+@router.post("/{id}/register")
+def register_event(
+        user: User,
+        session: SessionDep,
+        id: Annotated[int, Path(description = "The ID of the event to register")],
+):
+    """Registers an event"""
+    event = session.get(Event, id)
+    if event is None:
+        raise HTTPException(status_code=404, detail="Event not found")
+    registration = Registration(username=user.username, event_id=id)
+    session.add(registration)
+    session.commit()
+    return "Event successfully registered"
 
 
 
