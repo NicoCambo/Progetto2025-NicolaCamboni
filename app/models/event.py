@@ -14,4 +14,6 @@ class EventCreate(EventBase):
     pass
 
 class EventPublic(EventBase):
-    pass
+    id: int
+    class Config:
+        orm_mode = True
