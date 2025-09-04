@@ -55,7 +55,7 @@ def update_event(
         raise HTTPException(status_code=404, detail="Event not found")
     event.title = new_event.title
     event.description = new_event.description
-    event.datetime = new_event.datetime
+    event.date = new_event.date
     event.location = new_event.location
     session.add(event)
     session.commit()
