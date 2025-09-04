@@ -1,4 +1,4 @@
-from fastapi import APIRouter,HTTPException,Path
+from fastapi import APIRouter,HTTPException,Query
 from app.models.registration import Registration
 from app.data.db import SessionDep
 from typing import Annotated
@@ -15,14 +15,14 @@ def get_all_registrations(
     registrations = session.exec(statement).all()
     return registrations
 
-@router.delete("/?username={username}&event_id={event_id}")
+@router.delete("/")
 def delete_registration(
         session: SessionDep,
-        username: Annotated[str, Path(description = "The username of the registration to delete")],
-        event_id: Annotated[int, Path(description = "The event_id of the registration to delete")]
+        username: Annotated[str, Query(description = "The username of the registration to delete")],
+        event_id: Annotated[int, Query(description = "The event_id of the registration to delete")]
 ):
     """Deletes a registration"""
-    registration = session.get(Registration, username, event_id)
+    registration = session.get(Registration, (username, event_id))
     if registration is None:
         raise HTTPException(status_code=404, detail="Registration not found")
     session.delete(registration)
