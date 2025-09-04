@@ -5,10 +5,10 @@ class UserBase(SQLModel):
     email: str
 
 class User(UserBase, table=True):
-    username: str = Field (default=None, primary_key=True)
+    username: str = Field (primary_key=True)
 
 class UserCreate(UserBase):
-    pass
+    username: str
 
 class UserPublic(UserBase):
-    pass
+    username: str
