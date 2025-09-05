@@ -15,5 +15,3 @@ class EventCreate(EventBase):
 
 class EventPublic(EventBase):
     id: int
-    class Config:
-        from_attributes = True
