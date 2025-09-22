@@ -83,6 +83,12 @@ def register_event(
     event = session.get(Event, id)
     if event is None:
         raise HTTPException(status_code=404, detail="Event not found")
+    existing_user = session.get(User, user.username)
+    if existing_user is None:
+        session.add(user)
+    else:
+        if existing_user.name != user.name or existing_user.email != user.email:
+            raise HTTPException(status_code=400, detail="Username already exists but with different details")
     registration = Registration(username=user.username, event_id=id)
     session.add(registration)
     session.commit()
