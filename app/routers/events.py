@@ -28,8 +28,10 @@ def add_event(event: EventCreate, session:SessionDep):
 @router.delete("/")
 def delete_all_events(session: SessionDep):
     """Deletes all events"""
-    statement = delete(Event)
-    session.exec(statement)
+    statement1 = delete(Registration)
+    statement2 = delete(Event)
+    session.exec(statement1)
+    session.exec(statement2)
     session.commit()
     return "All events successfully deleted"
 
@@ -69,6 +71,8 @@ def delete_event(
     event = session.get(Event, id)
     if event is None:
         raise HTTPException(status_code=404, detail="Event not found")
+    statement = delete(Registration).where(Registration.event_id == id)
+    session.exec(statement)
     session.delete(event)
     session.commit()
     return "Event successfully deleted"
@@ -92,7 +96,7 @@ def register_event(
     registration = Registration(username=user.username, event_id=id)
     session.add(registration)
     session.commit()
-    return "Event successfully registered"
+    return "Registration successful"
 
 
 
