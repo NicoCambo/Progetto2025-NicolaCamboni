@@ -1,6 +1,6 @@
 from fastapi import APIRouter,HTTPException,Path
 from app.models.event import Event,EventCreate,EventPublic
-from app.models.user import User
+from app.models.user import User,UserCreate
 from app.models.registration import Registration
 from typing import Annotated
 from app.data.db import SessionDep
@@ -79,7 +79,7 @@ def delete_event(
 
 @router.post("/{id}/register")
 def register_event(
-        user: User,
+        user: UserCreate,
         session: SessionDep,
         id: Annotated[int, Path(description = "The ID of the event to register")],
 ):
@@ -89,7 +89,7 @@ def register_event(
         raise HTTPException(status_code=404, detail="Event not found")
     existing_user = session.get(User, user.username)
     if existing_user is None:
-        session.add(user)
+        session.add(User.model_validate(user))
     else:
         if existing_user.name != user.name or existing_user.email != user.email:
             raise HTTPException(status_code=400, detail="Username already exists but with different details")

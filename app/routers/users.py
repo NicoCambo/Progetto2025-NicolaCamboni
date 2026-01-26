@@ -19,8 +19,8 @@ def get_all_users(
 @router.post("/")
 def add_user(user: UserCreate, session:SessionDep):
     """Adds a new user"""
-    validate_event = User.model_validate(user)
-    session.add(validate_event)
+    validate_user = User.model_validate(user)
+    session.add(validate_user)
     session.commit()
     return "User successfully added"
 
